@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+.env
+storage/
+node_modules/
+dist/
+.coverage
+.pytest_cache/
+.ruff_cache/
+.venv/
+test-results/
+playwright-report/
+frontend/e2e/shots/
+*.log
+# personal datasets
+Superstore.csv
+sales_combined.csv
+Dataset.xlsx
