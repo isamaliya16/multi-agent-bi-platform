@@ -1,0 +1,87 @@
+- id: decline
+  inputs:
+    objective: Explain the revenue change
+    metrics: 'm:driver.region.change:
+
+      - ''Largest fall by region: North''
+
+      - -52000
+
+      - ''''
+
+      m:revenue.change_pct:
+
+      - Change between periods
+
+      - -18.4
+
+      - ''%''
+
+      '
+  evidence_ids:
+  - m:revenue.change_pct
+  - m:driver.region.change
+  must_cite: m:revenue.change_pct
+- id: growth
+  inputs:
+    objective: Explain the revenue change
+    metrics: 'm:revenue.change_pct:
+
+      - Change between periods
+
+      - 7.2
+
+      - ''%''
+
+      '
+  evidence_ids:
+  - m:revenue.change_pct
+  must_cite: m:revenue.change_pct
+- id: duplicates
+  inputs:
+    objective: Is this data reliable?
+    metrics: 'm:data.duplicate_rows:
+
+      - Exact duplicate rows
+
+      - 340
+
+      - ''''
+
+      m:data.rows:
+
+      - Rows analysed
+
+      - 2000
+
+      - ''''
+
+      '
+  evidence_ids:
+  - m:data.duplicate_rows
+  - m:data.rows
+  must_cite: m:data.duplicate_rows
+- id: customers
+  inputs:
+    objective: What happened to our customer base?
+    metrics: 'm:customers.current:
+
+      - Customers in Q2
+
+      - 355
+
+      - ''''
+
+      m:customers.previous:
+
+      - Customers in Q1
+
+      - 410
+
+      - ''''
+
+      '
+  evidence_ids:
+  - m:customers.previous
+  - m:customers.current
+  must_cite: m:customers.current

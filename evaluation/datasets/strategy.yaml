@@ -1,0 +1,24 @@
+- id: region
+  inputs:
+    objective: Recover revenue
+    findings: Revenue in the North region fell sharply.
+    valid_evidence: m:driver.region.change
+  evidence_ids:
+  - m:driver.region.change
+  must_cite: m:driver.region.change
+- id: churn
+  inputs:
+    objective: Retain customers
+    findings: Fewer customers ordered this quarter.
+    valid_evidence: m:customers.current
+  evidence_ids:
+  - m:customers.current
+  must_cite: m:customers.current
+- id: quality
+  inputs:
+    objective: Improve reporting
+    findings: Many duplicate rows were found in the sales export.
+    valid_evidence: m:data.duplicate_rows
+  evidence_ids:
+  - m:data.duplicate_rows
+  must_cite: m:data.duplicate_rows

@@ -1,0 +1,112 @@
+- id: sales-decline
+  inputs:
+    request: Why did revenue drop last quarter and what should we do?
+    attached_files: sales.csv (csv)
+  expect:
+    needs_data: true
+    needs_strategy: true
+    needs_research: false
+- id: monthly-report
+  inputs:
+    request: Prepare the monthly sales performance report.
+    attached_files: march.xlsx (xlsx)
+  expect:
+    needs_data: true
+    needs_research: false
+- id: quarter-compare
+  inputs:
+    request: Compare this quarter's revenue with the previous quarter.
+    attached_files: sales.csv (csv)
+  expect:
+    needs_data: true
+    period: quarter
+- id: month-compare
+  inputs:
+    request: Compare this month's sales with last month.
+    attached_files: sales.csv (csv)
+  expect:
+    needs_data: true
+    period: month
+- id: policy-summary
+  inputs:
+    request: Summarise this travel policy.
+    attached_files: policy.pdf (pdf)
+  expect:
+    intent: document_analysis
+    needs_documents: true
+    needs_data: false
+    needs_strategy: false
+- id: contract-compare
+  inputs:
+    request: Compare the two supplier contracts and list the differences.
+    attached_files: a.docx (docx), b.docx (docx)
+  expect:
+    intent: document_analysis
+    needs_documents: true
+    needs_data: false
+- id: crm-research
+  inputs:
+    request: Compare CRM tools for a 20 person sales team.
+  expect:
+    needs_research: true
+    needs_data: false
+- id: competitors
+  inputs:
+    request: Which competitors are active in our market for accounting software in India?
+  expect:
+    needs_research: true
+- id: trends
+  inputs:
+    request: What are the current trends in retail inventory management?
+  expect:
+    needs_research: true
+    needs_data: false
+- id: customer-behaviour
+  inputs:
+    request: Analyse customer purchasing behaviour in this data.
+    attached_files: orders.csv (csv)
+  expect:
+    needs_data: true
+    needs_research: false
+- id: anomalies
+  inputs:
+    request: Find unusual months or values in our expenses.
+    attached_files: expenses.xlsx (xlsx)
+  expect:
+    needs_data: true
+- id: efficiency
+  inputs:
+    request: Analyse our order processing times and suggest how to be more efficient.
+    attached_files: ops.csv (csv)
+  expect:
+    needs_data: true
+    needs_strategy: true
+- id: data-plus-notes
+  inputs:
+    request: Use the sales data and the meeting notes to explain the revenue decline.
+    attached_files: sales.csv (csv), notes.txt (txt)
+  expect:
+    needs_data: true
+    needs_documents: true
+- id: risk
+  inputs:
+    request: Write a risk assessment with actions based on this audit document.
+    attached_files: audit.pdf (pdf)
+  expect:
+    needs_documents: true
+    needs_strategy: true
+- id: plain-summary
+  inputs:
+    request: Give me a summary of this dataset.
+    attached_files: data.csv (csv)
+  expect:
+    needs_data: true
+    needs_strategy: false
+    needs_research: false
+- id: top-products
+  inputs:
+    request: Which products sell the most?
+    attached_files: sales.csv (csv)
+  expect:
+    needs_data: true
+    needs_research: false
