@@ -11,16 +11,17 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?style=flat-square&logo=langchain&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white)
-![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Jinja2](https://img.shields.io/badge/Jinja2-B41717?style=flat-square&logo=jinja&logoColor=white)
+![HTMX](https://img.shields.io/badge/HTMX-3366CC?style=flat-square&logo=htmx&logoColor=white)
+![Plotly](https://img.shields.io/badge/Plotly-3F4F75?style=flat-square&logo=plotly&logoColor=white)
 ![Pandas](https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-untested-2496ED?style=flat-square&logo=docker&logoColor=white)
 
-**[🚀 Quick Start](#-quick-start)** · **[🧩 App Guide](#-app-guide)** · **[📈 Results](#-results)** · **[🧠 Glossary](#-glossary-for-beginners)** · **[📚 Docs](#-documentation)** · **[❓ FAQ](#-faq)** · **[🔧 Troubleshooting](#-troubleshooting)**
+**[🚀 Quick Start](#-quick-start)** · **[📂 Your Data](#-use-your-own-data)** · **[🧩 App Guide](#-app-guide)** · **[📈 Results](#-results)** · **[🧠 Glossary](#-glossary-for-beginners)** · **[📚 Docs](#-documentation)** · **[❓ FAQ](#-faq)** · **[🔧 Troubleshooting](#-troubleshooting)**
 
 </div>
 
-<p align="center"><img src="docs/assets/stat_cards.svg" alt="7 agents, 9 dashboard pages, 57 backend tests, 93 percent coverage" width="100%"></p>
+<p align="center"><img src="docs/assets/stat_cards.svg" alt="7 agents, 9 dashboard pages, 69 tests, 94 percent coverage" width="100%"></p>
 
 ## 🧭 Start Here
 
@@ -28,6 +29,7 @@
 |:---|:---|
 | Run the app | [🚀 Quick Start](#-quick-start) |
 | Understand each page | [🧩 App Guide](#-app-guide) |
+| Analyse my own file | [📂 Use Your Own Data](#-use-your-own-data) |
 | See what was measured | [📈 Results](#-results) |
 | Learn words like *agent* or *token* | [🧠 Glossary](#-glossary-for-beginners) |
 | Fix an error message | [🔧 Troubleshooting](#-troubleshooting) |
@@ -63,7 +65,14 @@ You upload a sales file, ask a question in plain language, and get a reviewed re
 <details open>
 <summary><b>Step by step</b></summary>
 
-**1. Install** Python 3.12+, Node.js 22+, PostgreSQL 16 and [Ollama](https://ollama.com). PDF export also needs the Pango libraries (see WeasyPrint's installation notes, especially on Windows).
+**0. Get the code:**
+
+```bash
+git clone https://github.com/isamaliya16/multi-agent-bi-platform.git
+cd multi-agent-bi-platform
+```
+
+**1. Install** Python 3.12+, PostgreSQL 16 and [Ollama](https://ollama.com). PDF export also needs the Pango libraries (see WeasyPrint's installation notes, especially on Windows).
 
 **2. Create the database** once, in `psql` as an administrator:
 
@@ -79,9 +88,9 @@ ollama pull qwen3.5:4b
 python scripts/start.py
 ```
 
-The first run creates `.env`, installs packages, creates the tables, and starts the backend, worker and dashboard.
+The first run creates `.env`, installs packages, creates the tables, and starts the app (dashboard and API) and the worker. No Node.js needed.
 
-**4. Open** http://localhost:5173, create your organisation (the first account is the admin), and try `evaluation/datasets/sales_2026.csv`. It is synthetic data with a planted Q3 decline.
+**4. Open** http://localhost:8000, create your organisation (the first account is the admin), and try `evaluation/datasets/sales_2026.csv`. It is synthetic data with a planted Q3 decline.
 
 </details>
 
@@ -123,7 +132,7 @@ flowchart TD
 
 ### 🖼️ Screenshots
 
-*Taken with synthetic data and a scripted stand-in model, so agent counts and token numbers are not from a real model.*
+*The Python dashboard, shown with synthetic data and a scripted stand-in model, so token numbers are not from a real model.*
 
 | Create workflow | Workflow monitor |
 |:---:|:---:|
@@ -140,6 +149,43 @@ flowchart TD
 4. Watch the agents in **Workflow monitor**.
 5. Open the report, check the figures, then **Approve**.
 6. Export it from **Reports** and explore **Analytics**.
+
+</details>
+
+<p align="center"><img src="docs/assets/divider.svg" alt="" width="100%"></p>
+
+## 📂 Use Your Own Data
+
+The sales analysis works on one table where each row is a record.
+
+| Your file needs | Example | Notes |
+|:---|:---|:---|
+| A **date** column | `Order Date` | Needed to compare months or quarters |
+| A **number** column | `Sales`, `Profit` | Its values are added up |
+| Some **group** columns | `Region`, `Category` | Used to explain what changed |
+
+In **Create workflow**, press **Inspect** to check the columns, then fill in **Comparison period**, **Date column** and **Value column** with the exact column names.
+
+**Example request:**
+
+```text
+Analyse sales for the latest complete quarter against the previous quarter. Explain the change by region,
+segment and category, and recommend practical actions with priority and risks. Use only figures from the
+uploaded data and state any limitations.
+```
+
+<details>
+<summary><b>My file has no number column (for example, a list of films)</b></summary>
+
+Add a column such as `title_count` with `1` in every row, and choose it as the **Value column**. The totals then count rows. Say in your request that it is a count, not revenue, and ignore "average row value", which is always 1.
+
+</details>
+
+<details>
+<summary><b>My data is spread over several sheets or covers many years</b></summary>
+
+- Only the **first sheet** of an Excel file is read, so join the sheets into one table first.
+- A long history with strong growth can flag many "unusual months", which makes the evidence long and the run slower. Keeping the recent years helps.
 
 </details>
 
@@ -163,12 +209,14 @@ flowchart TD
 
 | Check | Result |
 |:---|:---:|
-| Backend tests on PostgreSQL 16 (Python 3.12 and 3.13) | ✅ 57 passed |
-| Backend test coverage | ✅ 93 % |
-| Browser journeys (Playwright) | ✅ 2 passed |
+| Tests on PostgreSQL 16 | ✅ 69 passed |
+| Test coverage | ✅ 94 % |
+| Browser journeys (Playwright for Python) | ✅ 2 passed |
 | 500,000-row CSV workflow (scripted model) | ✅ about 6 s |
 | Docker images | ⏳ Not built or run yet |
 | Live web search, cloud deployment | ⏳ Not tested |
+
+| One workflow on a 9,994-row sales CSV (real model, Windows) | ✅ Reached awaiting approval |
 
 *The automated tests use a scripted model. They test the software, not the quality of an AI model.*
 
@@ -215,7 +263,9 @@ flowchart TD
 
 ```text
 ├── backend/          FastAPI app, agents, LangGraph workflow, worker, migrations, tests
-├── frontend/         React dashboard and browser tests
+│   ├── app/web/      the dashboard in Python: routes, Jinja2 templates, static files
+│   └── e2e/          browser tests
+├── frontend/         older React dashboard (optional, `python scripts/start.py --react`)
 ├── prompts/          versioned YAML prompts, one folder per agent
 ├── evaluation/       test scenarios and synthetic sales data
 ├── scripts/          start.py, check_llm.py, make_sample_data.py
@@ -249,7 +299,16 @@ TEST_DATABASE_URL=postgresql+psycopg://app:app@localhost:5432/bi_test python -m 
 $env:TEST_DATABASE_URL="postgresql+psycopg://app:app@localhost:5432/bi_test"; python -m pytest
 ```
 
-Browser test: run the backend and worker against `backend/tests/model_server.py` (`LLM_BASE_URL=http://127.0.0.1:11555/v1`), then in `frontend/`: `npm run build`, `npx playwright install chromium`, `npx vite preview --port 4173`, and in another terminal `npx playwright test`.
+Browser tests: run the app and worker against `tests/model_server.py` (`LLM_BASE_URL=http://127.0.0.1:11555/v1`), then:
+
+```bash
+pip install playwright
+playwright install chromium
+# Mac/Linux
+E2E_URL=http://127.0.0.1:8000 python -m pytest e2e
+# Windows PowerShell
+$env:E2E_URL="http://127.0.0.1:8000"; python -m pytest e2e
+```
 
 </details>
 
@@ -261,12 +320,6 @@ Browser test: run the backend and worker against `backend/tests/model_server.py`
 <summary><b>Do I have to pay for anything?</b></summary>
 
 No for local use: the default model runs on your computer through Ollama. A hosted model API or a cloud server may cost money.
-</details>
-
-<details>
-<summary><b>My Excel file has several sheets. Which one is read?</b></summary>
-
-Only the **first sheet**. Combine the data into one sheet or a CSV first.
 </details>
 
 <details>
@@ -308,6 +361,18 @@ Open it in **Workflow monitor**. The red message and the **Error** column of the
 </details>
 
 <details>
+<summary><b>Model unavailable: cannot reach the model server (ConnectError)</b></summary>
+
+Ollama is not running. Start the Ollama app (or `ollama serve`) and check that http://localhost:11434 shows `Ollama is running`. Then open the workflow and press **Resume from last checkpoint**.
+</details>
+
+<details>
+<summary><b>Column '...' (value_column) is not in the dataset</b></summary>
+
+The ticked file does not have that column. Press **Inspect**, then create a **new** workflow with the right file and exact column name. Resume keeps the old file and settings.
+</details>
+
+<details>
 <summary><b>WinError 10048 (port 8000 already in use)</b></summary>
 
 Another backend is already running. Close the old terminal window, then start again.
@@ -320,7 +385,7 @@ Another backend is already running. Close the old terminal window, then start ag
 <div align="center">
 
 ### **Ayush Isamaliya**
-*Generative AI · Multi-Agent Systems · Python · FastAPI · React*
+*Generative AI · Multi-Agent Systems · Python · FastAPI*
 
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/isamaliya16/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ayush-isamaliya-686533312/)
