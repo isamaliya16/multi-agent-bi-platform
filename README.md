@@ -6,6 +6,7 @@
 ![Agents](https://img.shields.io/badge/Agents-7-4F8FD9?style=for-the-badge)
 ![Model](https://img.shields.io/badge/Model-qwen3.5%3A4b%20(Ollama)-8E75B2?style=for-the-badge)
 ![Runs](https://img.shields.io/badge/Runs-Locally%2C%20CPU-2E9E6B?style=for-the-badge)
+![Frontend](https://img.shields.io/badge/Frontend-Python%20%2B%20FastAPI-009688?style=for-the-badge)
 
 ![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=flat-square&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
@@ -17,7 +18,7 @@
 ![Pandas](https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-untested-2496ED?style=flat-square&logo=docker&logoColor=white)
 
-**[🚀 Quick Start](#-quick-start)** · **[📂 Your Data](#-use-your-own-data)** · **[🧩 App Guide](#-app-guide)** · **[📈 Results](#-results)** · **[🧠 Glossary](#-glossary-for-beginners)** · **[📚 Docs](#-documentation)** · **[❓ FAQ](#-faq)** · **[🔧 Troubleshooting](#-troubleshooting)**
+**[🚀 Quick Start](#-quick-start)** · **[🖼️ Screenshots](#️-screenshots)** · **[📂 Your Data](#-use-your-own-data)** · **[🧩 App Guide](#-app-guide)** · **[📈 Results](#-results)** · **[🧠 Glossary](#-glossary-for-beginners)** · **[📚 Docs](#-documentation)** · **[❓ FAQ](#-faq)** · **[🔧 Troubleshooting](#-troubleshooting)**
 
 </div>
 
@@ -28,7 +29,9 @@
 | I want to... | Go to |
 |:---|:---|
 | Run the app | [🚀 Quick Start](#-quick-start) |
-| Understand each page | [🧩 App Guide](#-app-guide) |
+| See what it looks like | [🖼️ Screenshots](#️-screenshots) |
+| Understand each page and role | [🧩 App Guide](#-app-guide) |
+| Change settings | [⚙️ Configuration](#️-configuration) |
 | Analyse my own file | [📂 Use Your Own Data](#-use-your-own-data) |
 | See what was measured | [📈 Results](#-results) |
 | Learn words like *agent* or *token* | [🧠 Glossary](#-glossary-for-beginners) |
@@ -42,6 +45,8 @@
 
 You upload a sales file, ask a question in plain language, and get a reviewed report with charts and recommendations.
 
+The whole project is **Python**: the dashboard is served by the same FastAPI app as the REST API, so there is one language, one server and one port.
+
 <div align="center">
 
 | 1️⃣ Ask | 2️⃣ Analyse | 3️⃣ Approve |
@@ -49,6 +54,20 @@ You upload a sales file, ask a question in plain language, and get a reviewed re
 | Upload CSV, Excel, PDF, Word or text and type your question | Figures are **calculated in code**; agents explain them and suggest actions | You **approve, request changes or reject**, then export |
 
 </div>
+
+### 🛠️ Technology
+
+| Part | Built with |
+|:---|:---|
+| Dashboard | FastAPI, Jinja2 templates, HTMX, Plotly, one CSS file |
+| REST API | FastAPI, Pydantic |
+| Agents and workflow | LangGraph, versioned YAML prompts |
+| Database and job queue | PostgreSQL 16, SQLAlchemy, Alembic |
+| Data analysis | pandas, Matplotlib |
+| Documents and reports | pypdf, python-docx, Jinja2, WeasyPrint |
+| Sign-in | Argon2 password hashing, JWT |
+| Model | Ollama, or another OpenAI-compatible API |
+| Tests | pytest, Playwright for Python |
 
 ### 🧭 How the pieces fit
 
@@ -88,7 +107,7 @@ ollama pull qwen3.5:4b
 python scripts/start.py
 ```
 
-The first run creates `.env`, installs packages, creates the tables, and starts the app (dashboard and API) and the worker. No Node.js needed.
+The first run creates `.env`, installs packages, creates the tables, and starts the app (dashboard and API) and the worker.
 
 **4. Open** http://localhost:8000, create your organisation (the first account is the admin), and try `evaluation/datasets/sales_2026.csv`. It is synthetic data with a planted Q3 decline.
 
@@ -112,41 +131,60 @@ flowchart TD
   A([Sign in]) --> B[Create workflow]
   B --> C[Workflow monitor]
   C --> D{Approve?}
-  D -->|Approve| E[Reports: PDF, DOCX, HTML]
+  D -->|Approve| E[Published report]
   D -->|Request changes| C
-  D -->|Reject| F([Stopped])
-  E --> G[Analytics]
+  D -->|Reject| F([Rejected])
+  E --> G[Export PDF, DOCX or HTML]
+  E --> H[Analytics]
 ```
 
 | Page | What you do there | Who sees it |
 |:---|:---|:---|
 | **Overview** | Totals, success rate, recent workflows | Everyone |
-| **Create workflow** | Upload files, write the request, set period and columns | Everyone |
-| **Workflow monitor** | Follow tasks, read errors, give the approval decision | Everyone (deciding needs approval rights) |
+| **Create workflow** | Upload files, write the request, set the options | Everyone |
+| **Workflow monitor** | Follow tasks, read errors, cancel, resume, decide | Everyone; deciding needs manager or admin |
 | **Agents** | Runs, success rate and speed per agent | Everyone |
-| **Prompt studio** | Version, compare, test and activate prompts | With prompt management rights |
+| **Prompt studio** | Version, compare, test and activate prompts | Admin |
 | **Analytics** | KPIs, monthly trend, change by group, recommendations | Everyone |
 | **Reports** | Preview and export | Everyone |
-| **Audit** | Agent executions, errors, tool use, events | With audit rights |
-| **Team** | Add employees, managers and admins | With user management rights |
+| **Audit** | Agent executions, errors and tool use; event log for admins | Manager and admin |
+| **Team** | Add employees, managers and admins | Admin |
 
-### 🖼️ Screenshots
+### 👥 Roles
 
-*The Python dashboard, shown with synthetic data and a scripted stand-in model, so token numbers are not from a real model.*
+| Role | Sees | Can also |
+|:---|:---|:---|
+| **Employee** | Their own files, workflows and reports | Upload and create workflows |
+| **Manager** | Their own and their department's | Approve reports, open Audit |
+| **Admin** | The whole organisation | Manage users and prompts, run evaluations |
 
-| Create workflow | Workflow monitor |
+A manager or admin can approve a workflow they created themselves. **Request changes** rewrites only the executive summary and key points, up to three times; it does not redo the analysis.
+
+<p align="center"><img src="docs/assets/divider.svg" alt="" width="100%"></p>
+
+## 🖼️ Screenshots
+
+*Real pages of this dashboard, taken with synthetic data and a scripted stand-in model. The text and token numbers in them do not come from a real model.*
+
+| Sign in | Overview |
 |:---:|:---:|
+| ![Sign in](docs/assets/screenshots/login.png) | ![Overview](docs/assets/screenshots/overview.png) |
+| **Create workflow** | **Workflow monitor** |
 | ![Create workflow](docs/assets/screenshots/create.png) | ![Workflow monitor](docs/assets/screenshots/monitor.png) |
-| **Analytics** | **Prompt studio** |
-| ![Analytics](docs/assets/screenshots/analytics.png) | ![Prompt studio](docs/assets/screenshots/studio.png) |
+| **Analytics** | **Reports** |
+| ![Analytics](docs/assets/screenshots/analytics.png) | ![Reports](docs/assets/screenshots/reports.png) |
+| **Agents** | **Prompt studio** |
+| ![Agents](docs/assets/screenshots/agents.png) | ![Prompt studio](docs/assets/screenshots/studio.png) |
+| **Audit** | **Team** |
+| ![Audit](docs/assets/screenshots/audit.png) | ![Team](docs/assets/screenshots/team.png) |
 
 <details>
 <summary><b>🎓 A 5-minute tour for beginners</b></summary>
 
-1. Open **Create workflow** and upload `sales_2026.csv`.
+1. Open **Create workflow** and upload `evaluation/datasets/sales_2026.csv`.
 2. Press **Inspect** to see the columns.
-3. Ask: *Why did revenue fall this quarter and what should we do?*
-4. Watch the agents in **Workflow monitor**.
+3. Ask: *Why did revenue fall this quarter and what should we do?* and press **Submit**.
+4. Watch the agents on the workflow page.
 5. Open the report, check the figures, then **Approve**.
 6. Export it from **Reports** and explore **Analytics**.
 
@@ -160,11 +198,18 @@ The sales analysis works on one table where each row is a record.
 
 | Your file needs | Example | Notes |
 |:---|:---|:---|
+| A **number** column | `Sales`, `Revenue` | Its values are added up |
 | A **date** column | `Order Date` | Needed to compare months or quarters |
-| A **number** column | `Sales`, `Profit` | Its values are added up |
 | Some **group** columns | `Region`, `Category` | Used to explain what changed |
 
-In **Create workflow**, press **Inspect** to check the columns, then fill in **Comparison period**, **Date column** and **Value column** with the exact column names.
+The app tries to recognise the date and value columns. Press **Inspect** to check the column names, and fill in **Date column** and **Value column** when you want a particular one.
+
+| Option in Create workflow | What it does |
+|:---|:---|
+| **Comparison period** | Month or quarter; by default it is decided from your request |
+| **Allow web research if configured** | Lets the research agent search, if a search provider is set up |
+| **Publish the report after approval** | When unticked, the report stays a draft and no approval is asked, unless the request or a document was flagged |
+| **Save as draft** | Saves the workflow to start later |
 
 **Example request:**
 
@@ -175,6 +220,17 @@ uploaded data and state any limitations.
 ```
 
 <details>
+<summary><b>How the analysis treats your data</b></summary>
+
+- Files: CSV, Excel (`.xlsx`), PDF, Word (`.docx`) or text, up to 50 MB; data tables up to 500,000 rows.
+- Only **one data file** (the first) is analysed per workflow, and only the **first sheet** of an Excel file.
+- A half-finished month or quarter is left out of the comparison.
+- Dates such as `03/04/2026` that could be read either way are read as day/month/year.
+- Duplicate rows stay in the totals and are reported as a limitation.
+
+</details>
+
+<details>
 <summary><b>My file has no number column (for example, a list of films)</b></summary>
 
 Add a column such as `title_count` with `1` in every row, and choose it as the **Value column**. The totals then count rows. Say in your request that it is a count, not revenue, and ignore "average row value", which is always 1.
@@ -182,10 +238,9 @@ Add a column such as `title_count` with `1` in every row, and choose it as the *
 </details>
 
 <details>
-<summary><b>My data is spread over several sheets or covers many years</b></summary>
+<summary><b>My data covers many years</b></summary>
 
-- Only the **first sheet** of an Excel file is read, so join the sheets into one table first.
-- A long history with strong growth can flag many "unusual months", which makes the evidence long and the run slower. Keeping the recent years helps.
+A long history with strong growth can flag many "unusual months", which makes the evidence long and the run slower. Keeping only the recent years helps.
 
 </details>
 
@@ -193,15 +248,27 @@ Add a column such as `title_count` with `1` in every row, and choose it as the *
 
 ## 🤖 The Seven Agents
 
-| Agent | Job |
-|:---|:---|
-| 🛡️ Security | Screens the request and file text for risky instructions |
-| 🧭 Orchestrator | Classifies the request and plans the tasks |
-| 📊 Data analyst | Explains the computed figures |
-| 🔎 Research | Uses your documents, and web search if configured |
-| 💡 Strategy | Recommends actions with priority and risks |
-| ✅ Reviewer | Rejects unsupported numbers and weak claims |
-| 📝 Report generator | Writes the summary and builds the report |
+| Agent | The model does | The code does |
+|:---|:---|:---|
+| 🛡️ **Security** | Gives a second opinion on the request | Blocks known risky patterns |
+| 🧭 **Orchestrator** | Classifies the request, drafts a plan | Corrects the plan against your files |
+| 📊 **Data analyst** | Explains the figures | Calculates every number and chart |
+| 🔎 **Research** | Summarises excerpts | Searches your documents and, if set up, the web |
+| 💡 **Strategy** | Recommends actions with priority and risks | The reviewer checks them next |
+| ✅ **Reviewer** | Checks logic and completeness | Checks evidence IDs and numbers |
+| 📝 **Report generator** | Writes the executive summary | Checks its numbers and builds the report |
+
+### 🔒 Safety built in
+
+- Passwords are hashed with Argon2; sign-in attempts are rate limited.
+- Each organisation's data is kept separate, and roles are checked by the API.
+- Dashboard forms are protected against cross-site requests (CSRF), with a content security policy.
+- Uploaded text is treated as data, not as instructions.
+- Approving twice publishes only once.
+
+These do not make it production ready. Read the [known limits](docs/security.md).
+
+<p align="center"><img src="docs/assets/divider.svg" alt="" width="100%"></p>
 
 ## 📈 Results
 
@@ -247,6 +314,37 @@ Add a column such as `title_count` with `1` in every row, and choose it as the *
 | **Checkpoint** | Saved progress, so a stopped workflow can continue |
 | **Human in the loop** | A person approves before anything is published |
 
+## ⚙️ Configuration
+
+`scripts/start.py` creates `.env` for you. The settings you are most likely to change:
+
+| Setting | Default | Meaning |
+|:---|:---|:---|
+| `DATABASE_URL` | local `bi` database | PostgreSQL connection |
+| `JWT_SECRET` | none, required | Signs sign-in tokens; at least 32 characters |
+| `LLM_BASE_URL` | `http://localhost:11434/v1` | Model server |
+| `LLM_MODEL` | `qwen3.5:4b` | Model name |
+| `LLM_API_KEY` | empty | Only for a hosted model API |
+| `LLM_TIMEOUT` | `180` | Seconds to wait for one model reply |
+| `ALLOW_ORG_SIGNUP` | `true` | Set `false` after creating your organisation |
+| `COOKIE_SECURE` | `false` | Set `true` behind HTTPS |
+| `SEARCH_PROVIDER` | empty | `tavily` or `searxng` to enable web research |
+
+## 🔌 REST API
+
+Everything the dashboard does goes through the API. With the app running, the interactive list is at http://localhost:8000/docs.
+
+| Area | Paths |
+|:---|:---|
+| Sign-in and users | `/api/auth/*`, `/api/users` |
+| Files | `/api/files` |
+| Workflows and approval | `/api/workflows` |
+| Reports and analytics | `/api/reports`, `/api/analytics` |
+| Prompts and evaluation | `/api/prompts`, `/api/evaluations` |
+| Monitoring | `/api/stats/overview`, `/api/agents`, `/api/audit/*` |
+
+<p align="center"><img src="docs/assets/divider.svg" alt="" width="100%"></p>
+
 ## 📚 Documentation
 
 | Doc | What is inside |
@@ -265,11 +363,10 @@ Add a column such as `title_count` with `1` in every row, and choose it as the *
 ├── backend/          FastAPI app, agents, LangGraph workflow, worker, migrations, tests
 │   ├── app/web/      the dashboard in Python: routes, Jinja2 templates, static files
 │   └── e2e/          browser tests
-├── frontend/         older React dashboard (optional, `python scripts/start.py --react`)
 ├── prompts/          versioned YAML prompts, one folder per agent
 ├── evaluation/       test scenarios and synthetic sales data
 ├── scripts/          start.py, check_llm.py, make_sample_data.py
-├── docker/           Dockerfiles and nginx settings
+├── docker/           backend Dockerfile
 ├── docs/             documentation and README pictures
 ├── docker-compose.yml
 └── .env.example      settings template (.env is never committed)
@@ -337,9 +434,9 @@ Not yet. There has been no penetration test, and there is no password reset or M
 ## 🔧 Troubleshooting
 
 <details>
-<summary><b>Request failed (502) on sign-up or sign-in</b></summary>
+<summary><b>The page at localhost:8000 does not open</b></summary>
 
-The backend is not running. Start it with `python scripts/start.py` and check http://127.0.0.1:8000/health.
+The app is not running. Start it with `python scripts/start.py`, keep that window open, and check http://127.0.0.1:8000/health.
 </details>
 
 <details>
@@ -375,7 +472,7 @@ The ticked file does not have that column. Press **Inspect**, then create a **ne
 <details>
 <summary><b>WinError 10048 (port 8000 already in use)</b></summary>
 
-Another backend is already running. Close the old terminal window, then start again.
+Another copy of the app is already running. Close the old terminal window, then start again.
 </details>
 
 <p align="center"><img src="docs/assets/divider.svg" alt="" width="100%"></p>

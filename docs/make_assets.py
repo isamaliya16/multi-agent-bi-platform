@@ -35,8 +35,8 @@ def title_bar():
 
 def stat_cards():
     b = ""
-    cards = [("7", "AI agents", BLUE), ("9", "dashboard pages", TEAL), ("57", "backend tests passing", GREEN),
-             ("93%", "backend test coverage", PURPLE)]
+    cards = [("7", "AI agents", BLUE), ("9", "dashboard pages", TEAL), ("69", "tests passing", GREEN),
+             ("94%", "test coverage", PURPLE)]
     for i, (number, label, colour) in enumerate(cards):
         x = 10 + i * 248
         b += box(x, 8, 232, 112, colour) + text(x + 116, 68, number, 44, weight=700) + text(x + 116, 100, label, 15)
@@ -57,15 +57,15 @@ def node(x, y, w, title, sub, colour):
 
 def architecture():
     b = MARKER + box(0, 0, 1000, 340, "#f6f8fb", 16)
-    b += node(30, 40, 220, "React dashboard", "Vite + TypeScript · :5173", BLUE)
-    b += node(390, 40, 220, "FastAPI backend", "JWT, roles, files · :8000", NAVY)
+    b += node(30, 40, 220, "Web pages", "Jinja2 + HTMX + Plotly", BLUE)
+    b += node(390, 40, 220, "FastAPI app", "pages + REST API · :8000", NAVY)
     b += node(750, 40, 220, "PostgreSQL 16", "data, job queue, checkpoints", TEAL)
     b += node(750, 230, 220, "Worker", "LangGraph workflow", PURPLE)
     b += node(390, 230, 220, "Model server", "Ollama or compatible API", AMBER)
     b += node(30, 230, 220, "Reports", "PDF · DOCX · HTML", GREEN)
     b += arrow("M250 75H386") + arrow("M610 75H746") + arrow("M860 110V226") + arrow("M750 265H614")
     b += arrow("M390 100L220 226")
-    b += text(318, 64, "REST", 12, "#52606d") + text(680, 64, "SQL", 12, "#52606d")
+    b += text(318, 64, "same app", 12, "#52606d") + text(680, 64, "SQL", 12, "#52606d")
     b += text(878, 175, "claims jobs", 12, "#52606d", anchor="start") + text(682, 254, "prompts", 12, "#52606d")
     save("architecture.svg", 1000, 340, b)
 
